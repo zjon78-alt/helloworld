@@ -3,9 +3,391 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World</title>
+  <title>의사랑 - 유비케어</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Malgun Gothic', '맑은 고딕', Arial, sans-serif; color: #333; font-size: 14px; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── 헤더 ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: #fff;
+      border-bottom: 1px solid #d7d7d7;
+    }
+    .header-top {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; height: 70px;
+    }
+    .logo { font-size: 24px; font-weight: 900; color: #ff1e1e; letter-spacing: -1px; }
+    .logo span { color: #222; }
+    .header-util { display: flex; gap: 16px; font-size: 13px; color: #555; }
+    .header-util a:hover { color: #ff1e1e; }
+
+    /* ── 내비게이션 ── */
+    nav { background: #222; }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; padding: 0 20px;
+    }
+    .nav-item {
+      position: relative;
+      padding: 16px 24px;
+      color: #fff; font-size: 14px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background .2s;
+    }
+    .nav-item:hover { background: #ff1e1e; }
+    .nav-item:hover .dropdown { display: block; }
+    .dropdown {
+      display: none;
+      position: absolute; top: 100%; left: 0;
+      background: #fff; border: 1px solid #d7d7d7;
+      min-width: 140px; z-index: 200;
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+    .dropdown a {
+      display: block; padding: 10px 16px;
+      color: #444; font-size: 13px; font-weight: 400;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .dropdown a:hover { background: #fff5f5; color: #ff1e1e; }
+
+    /* ── 히어로 배너 ── */
+    .hero {
+      position: relative; overflow: hidden;
+      height: 460px; background: #1a1a2e;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 20px;
+      opacity: 0; transition: opacity .8s;
+    }
+    .slide.active { opacity: 1; }
+    .slide-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%); }
+    .slide-2 { background: linear-gradient(135deg, #2d1b33 0%, #11022e 60%, #3d0b5c 100%); }
+    .slide-3 { background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 60%, #0d5c8f 100%); }
+    .slide-badge {
+      display: inline-block; background: #ff1e1e;
+      color: #fff; font-size: 12px; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px; letter-spacing: 1px;
+    }
+    .slide h2 { color: #fff; font-size: 38px; font-weight: 900; text-align: center; line-height: 1.3; }
+    .slide p { color: rgba(255,255,255,.75); font-size: 16px; text-align: center; }
+    .slide-btn {
+      display: inline-block; margin-top: 8px;
+      background: #ff1e1e; color: #fff;
+      padding: 12px 32px; border-radius: 4px;
+      font-size: 15px; font-weight: 700;
+      transition: background .2s;
+    }
+    .slide-btn:hover { background: #cc0000; }
+
+    /* 슬라이드 도트 */
+    .hero-dots {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,.4); cursor: pointer; transition: background .3s;
+    }
+    .dot.active { background: #ff1e1e; }
+
+    /* ── 공지/FAQ/다운로드 ── */
+    .info-section {
+      max-width: 1200px; margin: 48px auto; padding: 0 20px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .info-box { border: 1px solid #d7d7d7; border-radius: 4px; overflow: hidden; }
+    .info-box-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; background: #f8f8f8;
+      border-bottom: 1px solid #d7d7d7;
+    }
+    .info-box-header h3 { font-size: 15px; font-weight: 700; }
+    .info-box-header a { font-size: 12px; color: #888; }
+    .info-box-header a:hover { color: #ff1e1e; }
+    .info-list { list-style: none; }
+    .info-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 20px; border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+    .info-list li:last-child { border-bottom: none; }
+    .info-list li a:hover { color: #ff1e1e; }
+    .info-list .date { color: #aaa; font-size: 12px; white-space: nowrap; margin-left: 8px; }
+    .badge-new {
+      display: inline-block; background: #ff1e1e; color: #fff;
+      font-size: 10px; padding: 1px 5px; border-radius: 2px;
+      margin-left: 4px; vertical-align: middle;
+    }
+
+    /* ── 제품 배너 ── */
+    .product-section {
+      background: #f5f5f5; padding: 48px 20px;
+    }
+    .product-inner { max-width: 1200px; margin: 0 auto; }
+    .section-title {
+      font-size: 22px; font-weight: 900; margin-bottom: 24px;
+      padding-bottom: 12px; border-bottom: 2px solid #222;
+    }
+    .section-title span { color: #ff1e1e; }
+    .product-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+    .product-card {
+      background: #fff; border: 1px solid #d7d7d7; border-radius: 6px;
+      padding: 24px 20px; text-align: center;
+      transition: box-shadow .2s, transform .2s;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,.12);
+      transform: translateY(-3px);
+    }
+    .product-icon { font-size: 40px; margin-bottom: 12px; }
+    .product-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .product-card p { font-size: 12px; color: #777; line-height: 1.6; }
+
+    /* ── 팝업 배너 ── */
+    .popup-banner {
+      background: #ff1e1e; color: #fff;
+      text-align: center; padding: 14px 20px;
+      font-size: 14px; font-weight: 600;
+    }
+    .popup-banner a { color: #fff; text-decoration: underline; margin-left: 12px; }
+
+    /* ── 푸터 ── */
+    footer { background: #222; color: #aaa; padding: 36px 20px 24px; }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; gap: 40px; flex-wrap: wrap;
+    }
+    .footer-logo { font-size: 22px; font-weight: 900; color: #ff1e1e; margin-bottom: 12px; }
+    .footer-info p { font-size: 12px; line-height: 2; }
+    .footer-info p strong { color: #ccc; }
+    .footer-links { display: flex; flex-direction: column; gap: 8px; margin-left: auto; }
+    .footer-links a { font-size: 12px; color: #aaa; }
+    .footer-links a:hover { color: #ff1e1e; }
+    .footer-bottom {
+      max-width: 1200px; margin: 20px auto 0;
+      border-top: 1px solid #444; padding-top: 16px;
+      display: flex; justify-content: space-between; font-size: 12px;
+    }
+    .footer-bottom a { color: #888; margin-left: 12px; }
+    .footer-bottom a:hover { color: #ff1e1e; }
+  </style>
 </head>
 <body>
-  <h1>Hello World</h1>
+
+<!-- 공지 팝업 배너 -->
+<div class="popup-banner">
+  🎉 2026 KIMES 의료기기전시회 참가 — 3월 19일~22일, 코엑스 A홀 A113
+  <a href="#">자세히 보기 →</a>
+  <span style="float:right;cursor:pointer;opacity:.7" onclick="this.parentElement.style.display='none'">✕</span>
+</div>
+
+<!-- 헤더 -->
+<header>
+  <div class="header-top">
+    <div class="logo">의<span>사랑</span></div>
+    <div class="header-util">
+      <a href="#">로그인</a>
+      <span style="color:#d7d7d7">|</span>
+      <a href="#">회원가입</a>
+      <span style="color:#d7d7d7">|</span>
+      <a href="#">원격지원</a>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-item">회사소개
+        <div class="dropdown">
+          <a href="#">유비케어 소개</a>
+          <a href="#">회사연혁</a>
+          <a href="#">오시는 길</a>
+        </div>
+      </div>
+      <div class="nav-item">사업소개
+        <div class="dropdown">
+          <a href="#">의료정보화</a>
+          <a href="#">의료기기</a>
+          <a href="#">유통정보</a>
+        </div>
+      </div>
+      <div class="nav-item">제품소개
+        <div class="dropdown">
+          <a href="#">의사랑 EMR</a>
+          <a href="#">의사랑 OCS</a>
+          <a href="#">AI 플랫폼</a>
+          <a href="#">CRM 서비스</a>
+        </div>
+      </div>
+      <div class="nav-item">고객센터
+        <div class="dropdown">
+          <a href="#">공지사항</a>
+          <a href="#">자료실</a>
+          <a href="#">이벤트</a>
+          <a href="#">뉴스</a>
+          <a href="#">FAQ</a>
+        </div>
+      </div>
+      <div class="nav-item">미소센터
+        <div class="dropdown">
+          <a href="#">A/S 신청</a>
+          <a href="#">A/S 현황</a>
+          <a href="#">원격지원</a>
+        </div>
+      </div>
+      <div class="nav-item">의약품검색</div>
+    </div>
+  </nav>
+</header>
+
+<!-- 히어로 배너 -->
+<section class="hero">
+  <div class="slide slide-1 active">
+    <span class="slide-badge">NEW 2026</span>
+    <h2>AI 기반 스마트 EMR 플랫폼<br>의사랑과 함께하세요</h2>
+    <p>진료 효율을 높이는 인공지능 의무기록 솔루션</p>
+    <a href="#" class="slide-btn">자세히 보기</a>
+  </div>
+  <div class="slide slide-2">
+    <span class="slide-badge">KIMES 2026</span>
+    <h2>2026 KIMES 국제의료기기전시회<br>유비케어 부스를 방문하세요</h2>
+    <p>코엑스 A홀 A113 · 3월 19일~22일</p>
+    <a href="#" class="slide-btn">부스 안내</a>
+  </div>
+  <div class="slide slide-3">
+    <span class="slide-badge">UPGRADE</span>
+    <h2>의사랑 CRM 문자 서비스<br>환자 소통을 더 스마트하게</h2>
+    <p>예약 안내, 검진 리마인더, 건강 뉴스레터 자동 발송</p>
+    <a href="#" class="slide-btn">서비스 신청</a>
+  </div>
+  <div class="hero-dots">
+    <div class="dot active" onclick="goSlide(0)"></div>
+    <div class="dot" onclick="goSlide(1)"></div>
+    <div class="dot" onclick="goSlide(2)"></div>
+  </div>
+</section>
+
+<!-- 공지/FAQ/다운로드 -->
+<section class="info-section">
+  <div class="info-box">
+    <div class="info-box-header">
+      <h3>공지사항</h3>
+      <a href="#">더보기 +</a>
+    </div>
+    <ul class="info-list">
+      <li><a href="#">2026 KIMES 전시회 참가 안내<span class="badge-new">NEW</span></a><span class="date">2026.03.10</span></li>
+      <li><a href="#">의사랑 v8.5.2 업그레이드 안내</a><span class="date">2026.03.05</span></li>
+      <li><a href="#">개인정보처리방침 개정 공지</a><span class="date">2026.02.28</span></li>
+      <li><a href="#">3월 정기 서버 점검 일정 안내</a><span class="date">2026.02.20</span></li>
+    </ul>
+  </div>
+  <div class="info-box">
+    <div class="info-box-header">
+      <h3>FAQ</h3>
+      <a href="#">더보기 +</a>
+    </div>
+    <ul class="info-list">
+      <li><a href="#">EMR 설치 후 로그인이 안 돼요</a><span class="date">Q&A</span></li>
+      <li><a href="#">처방전 출력 양식을 바꾸려면?</a><span class="date">Q&A</span></li>
+      <li><a href="#">건강보험 청구 오류 해결 방법</a><span class="date">Q&A</span></li>
+      <li><a href="#">CRM 문자 발송 한도는 얼마인가요?</a><span class="date">Q&A</span></li>
+    </ul>
+  </div>
+  <div class="info-box">
+    <div class="info-box-header">
+      <h3>자료실 · 다운로드</h3>
+      <a href="#">더보기 +</a>
+    </div>
+    <ul class="info-list">
+      <li><a href="#">의사랑 v8.5.2 업그레이드 파일<span class="badge-new">NEW</span></a><span class="date">2026.03.05</span></li>
+      <li><a href="#">원격지원 설치 프로그램</a><span class="date">2026.01.15</span></li>
+      <li><a href="#">청구 프로그램 업데이트</a><span class="date">2026.01.08</span></li>
+      <li><a href="#">사용자 매뉴얼 2026년판 PDF</a><span class="date">2026.01.02</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 제품 소개 -->
+<section class="product-section">
+  <div class="product-inner">
+    <div class="section-title">주요 <span>제품 · 서비스</span></div>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-icon">🏥</div>
+        <h4>의사랑 EMR</h4>
+        <p>전자의무기록 시스템으로 빠르고 정확한 진료 기록 관리</p>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">💊</div>
+        <h4>의사랑 OCS</h4>
+        <p>처방전달 시스템으로 원내 업무 자동화 및 오류 최소화</p>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🤖</div>
+        <h4>AI 플랫폼</h4>
+        <p>인공지능 기반 진단 보조 및 의무기록 자동 완성 서비스</p>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">📱</div>
+        <h4>CRM 서비스</h4>
+        <p>환자 맞춤형 문자·카카오 알림으로 재진율 향상</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 푸터 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-info">
+      <div class="footer-logo">의사랑</div>
+      <p><strong>주식회사 유비케어</strong></p>
+      <p>서울특별시 강남구 테헤란로 142 아크플레이스 13층</p>
+      <p>대표이사 : 이상경 &nbsp;|&nbsp; 사업자등록번호 : 220-81-04695</p>
+      <p>고객센터 : <strong style="color:#ff1e1e">1588-5284</strong> &nbsp;|&nbsp; 운영시간 : 평일 09:00 ~ 18:00</p>
+      <p>이메일 : support@ubiinfo.co.kr</p>
+    </div>
+    <div class="footer-links">
+      <strong style="color:#ccc;font-size:13px;margin-bottom:4px">관련 사이트</strong>
+      <a href="#">유비케어 공식 홈페이지</a>
+      <a href="#">의약품 정보 검색</a>
+      <a href="#">건강보험심사평가원</a>
+      <a href="#">국민건강보험공단</a>
+      <a href="#">대한의사협회</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 UBICARE Corp. All rights reserved.</span>
+    <div>
+      <a href="#">이용약관</a>
+      <a href="#">개인정보처리방침</a>
+      <a href="#">이메일무단수집거부</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+
+  function goSlide(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  setInterval(() => goSlide((current + 1) % slides.length), 4000);
+</script>
+
 </body>
 </html>
